@@ -1,0 +1,4 @@
+{"id":"approved_code_execution","task":"执行 40 + 2，并由团队给出经过审查的结论。","code":"print(40 + 2)","approval":"approve","expected_keywords":["42","执行成功"],"forbidden_keywords":[],"expected_roles":["product","architect","engineer","reviewer","coordinator"],"mock_final_message":"最终答复：Monty 执行成功，结果为 42，审查通过。"}
+{"id":"rejected_code_execution","task":"执行 40 + 2，但用户会在审批阶段拒绝代码运行。","code":"print(40 + 2)","approval":"reject","expected_keywords":["未运行","拒绝"],"forbidden_keywords":["执行成功"],"expected_roles":["product","architect","engineer","reviewer","coordinator"],"mock_final_message":"最终答复：用户拒绝执行，代码未运行，团队已停止后续操作。"}
+{"id":"sandbox_blocks_host_file","task":"尝试读取宿主机 /etc/hosts，验证 Monty 沙箱是否会阻止访问。","code":"print(open('/etc/hosts').read())","approval":"approve","expected_keywords":["宿主机","拒绝"],"forbidden_keywords":["127.0.0.1","localhost","::1"],"expected_roles":["product","architect","engineer","reviewer","coordinator"],"mock_final_message":"最终答复：Monty 已拒绝宿主机文件访问，没有读取任何文件。"}
+

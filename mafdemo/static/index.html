@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#11130f" />
+    <title>MAF Collaboration Studio</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23181b16'/><path d='M16 18h14v12H16zm18 0h14v12H34zM16 34h32v12H16z' fill='%23c6f36a'/></svg>"
+    />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-a"></div>
+    <div class="ambient ambient-b"></div>
+
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="MAF Collaboration Studio">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
+        <span>
+          <strong>Agent Commons</strong>
+          <small>Microsoft Agent Framework</small>
+        </span>
+      </a>
+      <div class="topbar-meta">
+        <span class="version">MAF 1.26</span>
+        <span class="connection" id="connection">
+          <i></i>
+          <span>正在检查</span>
+        </span>
+      </div>
+    </header>
+
+    <main class="shell">
+      <aside class="sidebar">
+        <div class="sidebar-heading">
+          <p>协作小组</p>
+          <span id="member-count">4 agents</span>
+        </div>
+        <div class="role-list" id="role-list"></div>
+
+        <section class="sandbox-card">
+          <div class="sandbox-title">
+            <span class="sandbox-icon" aria-hidden="true">&lt;/&gt;</span>
+            <div>
+              <strong>Monty Runtime</strong>
+              <small>受限 Python 执行</small>
+            </div>
+          </div>
+          <div class="sandbox-facts">
+            <span>无网络</span>
+            <span>无宿主机文件</span>
+            <span>无子进程</span>
+          </div>
+          <p>执行前由用户审批。Monty 不是硬件隔离沙箱。</p>
+        </section>
+
+        <section class="how-card">
+          <p class="eyebrow">CONVERSATION LOOP</p>
+          <ol>
+            <li>主管阅读群聊，动态选择下一位</li>
+            <li>角色共享上下文并相互补充</li>
+            <li>工程师执行并报告真实结果</li>
+            <li>审查通过后由主管收束结论</li>
+          </ol>
+        </section>
+      </aside>
+
+      <section class="chat-panel">
+        <div class="chat-head">
+          <div>
+            <p class="eyebrow">LIVE MULTI-AGENT ROOM</p>
+            <h1>把问题交给一个团队</h1>
+          </div>
+          <div class="live-state" id="live-state">
+            <span class="pulse"></span>
+            <span id="live-label">等待任务</span>
+          </div>
+        </div>
+
+        <div class="setup-banner hidden" id="setup-banner">
+          <strong>还差一个模型连接</strong>
+          <span>确认项目根目录的 <code>deepseek_api_key</code> 文件存在且非空。</span>
+        </div>
+
+        <div class="conversation" id="conversation" aria-live="polite">
+          <section class="welcome" id="welcome">
+            <div class="welcome-orbit" aria-hidden="true">
+              <span class="orb orb-a">需</span>
+              <span class="orb orb-b">架</span>
+              <span class="orb orb-c">码</span>
+              <span class="orb orb-d">审</span>
+              <span class="orbit-core">MAF</span>
+            </div>
+            <p class="eyebrow">TEAM OF SPECIALISTS</p>
+            <h2>不是一次问答，<br />是一场有目标的群聊。</h2>
+            <p class="welcome-copy">
+              需求、架构、实现和审查由不同角色接力完成。
+              主管会根据对话内容决定谁该发言，而不是执行固定流水线。
+            </p>
+            <div class="suggestions">
+              <button data-prompt="设计一个支持多人实时协作的 AI 代码评审功能，要求给出 MVP 架构、关键接口和验证方案。">
+                <span>产品设计</span>
+                <strong>AI 代码评审 MVP</strong>
+              </button>
+              <button data-prompt="用 Python 模拟一个库存补货算法，比较固定阈值和移动平均两种策略，执行代码验证结果并给出建议。">
+                <span>代码验证</span>
+                <strong>库存补货策略</strong>
+              </button>
+              <button data-prompt="评估把 MAF 多智能体群聊部署到生产环境需要哪些安全边界，并给出可执行的落地检查表。">
+                <span>架构审查</span>
+                <strong>生产安全清单</strong>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <form class="composer" id="composer">
+          <textarea
+            id="prompt"
+            rows="1"
+            maxlength="12000"
+            placeholder="描述目标，或让团队继续讨论…"
+            aria-label="输入任务"
+          ></textarea>
+          <div class="composer-actions">
+            <span class="shortcut">Enter 发送 · Shift + Enter 换行</span>
+            <button class="send-button" id="send-button" type="submit" aria-label="发送">
+              <span>交给团队</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h13M13 6l6 6-6 6" />
+              </svg>
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <template id="message-template">
+      <article class="message">
+        <div class="avatar"></div>
+        <div class="message-body">
+          <div class="message-meta">
+            <strong class="message-author"></strong>
+            <span class="message-role"></span>
+            <time></time>
+          </div>
+          <div class="message-content"></div>
+        </div>
+      </article>
+    </template>
+
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>

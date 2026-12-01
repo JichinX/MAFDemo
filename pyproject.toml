@@ -1,0 +1,27 @@
+[project]
+name = "mafdemo"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "agent-framework==1.26.0",
+    "agent-framework-monty>=1.0.0b261112",
+    "fastapi>=0.121.0,<0.163.0",
+    "openai>=3.60.0",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
+    "uvicorn>=0.55.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["ignore:\\[EVALS\\].*"]
+pythonpath = ["."]
+testpaths = ["tests"]

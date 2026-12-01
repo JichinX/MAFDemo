@@ -1,0 +1,19 @@
+GET http://127.0.0.1:8000/api/health
+Accept: application/json
+
+###
+
+GET http://127.0.0.1:8000/api/roles
+Accept: application/json
+
+###
+
+POST http://127.0.0.1:8000/api/chat/stream
+Content-Type: application/json
+Accept: text/event-stream
+
+{
+  "message": "设计一个支持多人协作的 AI 代码评审 MVP，并验证关键算法。"
+}
+
+###
