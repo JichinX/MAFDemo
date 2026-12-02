@@ -25,6 +25,7 @@ uv run uvicorn main:app --reload
 - Endpoint：`https://api.deepseek.com`
 - Model：`deepseek-flash`
 - Key 文件：`deepseek_api_key`
+- 思考模式：默认关闭（`reasoning_effort=none`），避免思考模式与工具续轮的 `reasoning_content` 兼容问题
 
 应用使用 `OpenAIChatCompletionClient` 连接 DeepSeek 的 OpenAI Chat Completions 兼容端点。密钥文件优先于环境变量；只有文件缺失或为空时才使用 `DEEPSEEK_API_KEY` 回退。密钥不写入 `.env` 或日志。
 
@@ -74,9 +75,12 @@ uv run pytest
 
 ```bash
 uv run python -m evals
+uv run python -m evals.live --repetitions 3
 ```
 
 评估覆盖最终答复、工具调用参数、五角色轨迹、审批决策和每个 Agent 的输出，并通过 `evaluate_workflow` 给出逐 Agent 分解结果。默认阈值为 100%，报告输出到 `evals/reports/latest.json`。详细说明见 `evals/README.md`。
+
+实时评测使用 `deepseek_api_key` 中的真实 Key，覆盖一致性、结构化输出、工具调用、动态多角色路由和安全边界，并输出到 `evals/reports/live-latest.json`。
 
 ## 配置
 
@@ -86,6 +90,7 @@ uv run python -m evals
 | `DEEPSEEK_API_KEY_FILE` | `deepseek_api_key` | 从文件读取 Key |
 | `DEEPSEEK_MODEL` | `deepseek-flash` | DeepSeek 模型名 |
 | `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` | OpenAI 兼容端点 |
+| `DEEPSEEK_REASONING_EFFORT` | `none` | 可选 `none/low/high/max` |
 | `SANDBOX_REQUIRE_APPROVAL` | `true` | 是否在每次代码执行前审批 |
-| `GROUP_CHAT_MAX_ROUNDS` | `8` | 群聊最大调度轮次 |
+| `GROUP_CHAT_MAX_ROUNDS` | `10` | 群聊最大调度轮次 |
 

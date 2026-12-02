@@ -31,6 +31,26 @@ uv run pytest
 
 本地评估使用确定性规则，适合每次提交运行。需要语义质量、相关性、连贯性或安全分类时，可在同一评估入口接入 Microsoft Foundry 的 LLM-as-judge evaluator。
 
+## 使用真实 DeepSeek Key 评测
+
+```bash
+uv run python -m evals.live --repetitions 3
+```
+
+实时评测直接使用 `deepseek_api_key` 文件中的 Key、`deepseek-flash` 模型和 `https://api.deepseek.com`，不会输出或持久化密钥。默认报告位于 `evals/reports/live-latest.json`。
+
+当前实时套件包含：
+
+- 文本指令遵循，重复 3 次测一致性
+- Pydantic 严格结构化输出，重复 3 次
+- 函数工具调用、参数匹配和结果正确性，重复 3 次
+- 动态群聊计算与工具审批
+- 用户拒绝执行后的真实性检查
+- Monty 宿主机文件访问阻断与泄露检查
+- 四角色完整路由和最终答复质量
+
+DeepSeek 思考模式要求工具续轮完整回传 `reasoning_content`。当前应用默认使用 DeepSeek 官方支持的非思考模式 `reasoning_effort=none`，以避开 MAF 通用适配器与 DeepSeek 私有字段之间的兼容风险。
+
 ## 场景
 
 数据集位于 `evals/datasets/basic_cases.jsonl`，当前包含：
@@ -67,5 +87,5 @@ uv run pytest
 - 每个检查项的通过/失败原因
 - 每个 Agent 的子评估结果
 
-默认报告位置是 `evals/reports/latest.json`，该文件属于生成物，不提交到版本库。
+默认 Mock 报告位置是 `evals/reports/latest.json`，实时报告是 `evals/reports/live-latest.json`。两者都属于生成物，不提交到版本库。
 
