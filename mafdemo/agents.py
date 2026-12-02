@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
-from agent_framework import Agent, BaseChatClient, SupportsAgentRun, Workflow
+from typing import Any, cast
+
+from agent_framework import Agent, BaseChatClient, Workflow
 from agent_framework.monty import MontyCodeActProvider
 from agent_framework.openai import OpenAIChatCompletionClient
 from agent_framework.orchestrations import GroupChatBuilder
 
+from mafdemo.deepseek import message_preparer, response_parser
 from mafdemo.settings import Settings
 
 ROLE_LABELS = {
@@ -37,12 +40,15 @@ def create_chat_client(
     if not settings.api_key:
         raise RuntimeError("DeepSeek API key is not configured.")
 
-    kwargs = {
+    kwargs: dict[str, Any] = {
         "model": settings.model,
         "api_key": settings.api_key,
     }
     if settings.base_url:
         kwargs["base_url"] = settings.base_url
+    if settings.provider == "deepseek":
+        kwargs["response_parser"] = response_parser
+        kwargs["message_preparer"] = message_preparer
     return OpenAIChatCompletionClient(**kwargs)
 
 
@@ -64,6 +70,15 @@ def build_group_chat(
             "max_suspensions": 20,
         },
     )
+    model_options: dict[str, Any] = {
+        "reasoning_effort": settings.reasoning_effort,
+        "temperature": 0.2,
+    }
+    coordinator_options: dict[str, Any] = {
+        **model_options,
+        "temperature": 0.1,
+        "max_tokens": 4096,
+    }
 
     product = Agent(
         client=chat_client,
@@ -74,6 +89,7 @@ def build_group_chat(
             "约束和可验收结果。优先补充其他角色遗漏的信息，不要重复已经达成共识的内容。"
             "用简洁中文发言，并在需求已经足够清楚时明确说“需求可进入方案阶段”。"
         ),
+        default_options=cast(Any, model_options),
     )
 
     architect = Agent(
@@ -85,6 +101,7 @@ def build_group_chat(
             "数据流、失败方式和安全边界。不要为演示引入不必要的分布式组件。"
             "如果方案已经足以实施，明确说“设计可进入实现阶段”。"
         ),
+        default_options=cast(Any, model_options),
     )
 
     engineer = Agent(
@@ -99,6 +116,7 @@ def build_group_chat(
             "执行后报告关键代码思路、实际输出和仍存在的限制。"
         ),
         context_providers=[codeact],
+        default_options=cast(Any, model_options),
     )
 
     reviewer = Agent(
@@ -110,6 +128,7 @@ def build_group_chat(
             "特别关注沙箱边界、失败处理和未经验证的结论。只指出有实际影响的问题。"
             "没有阻断问题时明确说“审查通过”，否则给出必须修复的项目。"
         ),
+        default_options=cast(Any, model_options),
     )
 
     coordinator = Agent(
@@ -120,11 +139,16 @@ def build_group_chat(
             "你是项目主管和群聊协调器。根据最新对话选择唯一最合适的下一位发言者，"
             "不要让同一角色无意义地重复发言。通常顺序是 product、architect、engineer、reviewer，"
             "但应根据对话动态调整。只有当任务已形成可交付结论、且审查员没有阻断问题时才终止。"
-            "终止时用 final_message 给出面向用户的完整中文答复，包含结论、关键实现和风险。"
+            "final_message 只能总结群聊中实际发生的发言和工具结果，不得声称未实际调用的角色、"
+            "未实际执行的工具或未实际发生的审查。简单任务通常让 engineer 和 reviewer 各发言一次后结束；"
+            "明确要求全部角色时，四名参与者都实际发言一次后应立即终止，不得重复点名。"
+            "始终返回合法 JSON。终止时用 final_message 给出面向用户的完整中文答复，"
+            "包含结论、关键实现和风险，并控制在 600 字以内。"
         ),
+        default_options=cast(Any, coordinator_options),
     )
 
-    participants: list[SupportsAgentRun] = [product, architect, engineer, reviewer]
+    participants: list[Any] = [product, architect, engineer, reviewer]
     return GroupChatBuilder(
         name="MAF Collaboration Studio",
         participants=participants,

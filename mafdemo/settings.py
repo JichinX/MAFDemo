@@ -44,6 +44,7 @@ class Settings:
     provider: str
     sandbox_approval: ApprovalMode
     max_rounds: int
+    reasoning_effort: str = "none"
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -63,7 +64,8 @@ class Settings:
             base_url=base_url,
             provider="deepseek" if "deepseek.com" in base_url else "openai-compatible",
             sandbox_approval="always_require" if require_approval else "never_require",
-            max_rounds=max(2, int(os.getenv("GROUP_CHAT_MAX_ROUNDS", "8"))),
+            max_rounds=max(2, int(os.getenv("GROUP_CHAT_MAX_ROUNDS", "10"))),
+            reasoning_effort=os.getenv("DEEPSEEK_REASONING_EFFORT", "none"),
         )
 
     @property
